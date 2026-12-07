@@ -1,5 +1,5 @@
 const STUDIO_ID = "52229746";
-const STUDIO_URL = `https://scratch.mit.edu/studios/${STUDIO_ID}/curators`;
+const STUDIO_URL = `https://scratch.mit.edu/studios/${STUDIO_ID}/`;
 
 const form = document.querySelector("#project-form");
 const input = document.querySelector("#project-input");
