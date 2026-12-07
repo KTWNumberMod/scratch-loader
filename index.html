@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4c97ff">
+  <title>Scratch Project Loader</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand-mark" aria-hidden="true">S</div>
+      <div>
+        <p class="eyebrow">A simple project viewer</p>
+        <h1>Scratch Project Loader</h1>
+      </div>
+    </header>
+
+    <section class="loader" aria-labelledby="load-heading">
+      <h2 id="load-heading">Load a project</h2>
+      <p>Enter a Scratch project URL or its numeric project ID.</p>
+      <form id="project-form">
+        <label class="visually-hidden" for="project-input">Scratch project URL or ID</label>
+        <input id="project-input" name="project" type="text" inputmode="url"
+          placeholder="e.g. scratch.mit.edu/projects/123456789" autocomplete="url" required>
+        <button type="submit">Load project</button>
+      </form>
+      <p id="status" class="status" role="status" aria-live="polite">Projects are shown using Scratch's embedded player.</p>
+    </section>
+
+    <section id="player-panel" class="player-panel" aria-label="Scratch project player" hidden>
+      <div class="player-toolbar">
+        <span id="project-label">Scratch project</span>
+        <a id="open-project" href="https://scratch.mit.edu/" target="_blank" rel="noopener noreferrer">Open on Scratch ↗</a>
+      </div>
+      <div class="player-frame">
+        <iframe id="player" title="Scratch project player" allowfullscreen></iframe>
+      </div>
+    </section>
+    <footer>Made for Scratch projects · Requires an internet connection</footer>
+  </main>
+</body>
+</html>
