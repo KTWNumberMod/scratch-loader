@@ -1,10 +1,14 @@
+const STUDIO_ID = "52229746";
+const STUDIO_URL = `https://scratch.mit.edu/studios/${STUDIO_ID}/curators`;
+
 const form = document.querySelector("#project-form");
 const input = document.querySelector("#project-input");
 const status = document.querySelector("#status");
-const panel = document.querySelector("#player-panel");
 const player = document.querySelector("#player");
-const projectLabel = document.querySelector("#project-label");
-const openProject = document.querySelector("#open-project");
+const placeholder = document.querySelector("#project-placeholder");
+const featuredLink = document.querySelector("#featured-link");
+const featuredName = document.querySelector("#featured-name");
+const featuredGrid = document.querySelector("#featured-grid");
 
 function getProjectId(value) {
   const trimmed = value.trim();
@@ -23,38 +27,70 @@ function getProjectId(value) {
 function loadProject(value, updateHistory = true) {
   const id = getProjectId(value);
   if (!id) {
-    status.textContent = "Enter a numeric project ID or a Scratch project URL, such as scratch.mit.edu/projects/123456789.";
+    status.textContent = "Enter a valid Scratch project ID or link.";
     input.setAttribute("aria-invalid", "true");
-    input.focus();
     return;
   }
 
   input.removeAttribute("aria-invalid");
-  const projectUrl = `https://scratch.mit.edu/projects/${id}/`;
-  player.src = `${projectUrl}embed`;
-  openProject.href = projectUrl;
-  projectLabel.textContent = `Project ${id}`;
-  status.textContent = `Loading Scratch project ${id}…`;
-  panel.hidden = false;
+  player.hidden = false;
+  placeholder.hidden = true;
+  player.src = `https://scratch.mit.edu/projects/${id}/embed`;
+  status.textContent = `Loaded project ${id}`;
 
   if (updateHistory) {
     const url = new URL(window.location.href);
     url.searchParams.set("project", id);
-    window.history.replaceState({}, "", url);
+    history.replaceState({}, "", url);
   }
 }
 
 form.addEventListener("submit", (event) => {
+  event.preventMessageDefault?.();
   event.preventDefault();
   loadProject(input.value);
 });
 
-player.addEventListener("load", () => {
-  if (!panel.hidden) status.textContent = "Project loaded. Use the player controls to start it.";
-});
+async function loadFeaturedProjects() {
+  featuredLink.href = STUDIO_URL;
+  featuredName.textContent = `Studio ${STUDIO_ID}`;
 
-const initialProject = new URLSearchParams(window.location.search).get("project");
+  try {
+    const response = await fetch(`https://api.scratch.mit.edu/studios/${STUDIO_ID}/projects`);
+    if (!response.ok) throw new Error("Studio unavailable");
+    const projects = await response.json();
+
+    projects.slice(0, 8).forEach((project) => {
+      const id = project.id;
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "featured-card";
+      card.setAttribute("aria-label", `Load ${project.title}`);
+
+      const image = document.createElement("img");
+      image.src = `https://cdn2.scratch.mit.edu/get_image/project/${id}_480x360.png`;
+      image.alt = "";
+
+      const title = document.createElement("span");
+      title.textContent = project.title;
+
+      card.append(image, title);
+      card.addEventListener("click", () => {
+        input.value = String(id);
+        loadProject(String(id));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      featuredGrid.append(card);
+    });
+  } catch {
+    featuredName.textContent = "Open featured projects studio";
+  }
+}
+
+const initialProject = new URLSearchParams(location.search).get("project");
 if (initialProject) {
   input.value = initialProject;
   loadProject(initialProject, false);
 }
+
+loadFeaturedProjects();
